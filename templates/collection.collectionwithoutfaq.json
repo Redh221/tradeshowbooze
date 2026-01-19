@@ -101,36 +101,18 @@
               },
               "blocks": {}
             },
-            "text_gPi77T": {
-              "type": "text",
-              "name": "Description",
+            "custom_liquid_P99Nd9": {
+              "type": "custom-liquid",
+              "name": "t:names.custom_liquid",
               "settings": {
-                "text": "<p>{{ closest.collection.description }}</p>",
-                "width": "100%",
-                "max_width": "none",
-                "alignment": "center",
-                "type_preset": "rte",
-                "font": "var(--font-primary--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "color": "",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 15,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
+                "custom_liquid": "<div class=\"desc-custom-style\">\n{{ collection.description }}\n</div>\n\n<style>\n.desc-custom-style ul {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: center;\n    gap: 1rem;\n    list-style: none;\n    padding: 0;\n    margin: 0;\n}\n\n.desc-custom-style ul li {\n    display: flex;\n    align-items: center;\n    flex: 0 1 auto;\n    min-width: 200px;\n}\n\n.desc-custom-style ul li img {\n    width: 40px;\n    height: 40px;\n    margin-right: 0.5rem;\n}\n\n.desc-custom-style ul li p {\n    margin: 0;\n    font-size: 0.9rem;\n}\n</style>"
               },
               "blocks": {}
             }
           },
           "block_order": [
             "text_fkfFeh",
-            "text_gPi77T"
+            "custom_liquid_P99Nd9"
           ]
         }
       },
