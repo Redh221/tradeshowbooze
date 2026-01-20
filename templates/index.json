@@ -284,9 +284,15 @@
       "type": "carousel-custom",
       "name": "Carousel",
       "settings": {
+        "title": "Carousel",
         "collection": "20-portable-trade-show-displays",
         "products_limit": 11,
-        "number_slider_desktop": 3
+        "number_slider_desktop": 3,
+        "section_width": "page-width",
+        "color_scheme": "scheme-1",
+        "gap": 64,
+        "padding-block-start": 48,
+        "padding-block-end": 48
       }
     }
   },
