@@ -1,7 +1,13 @@
 {% liquid
   assign max_items = section.settings.max_products
 
-  if section.settings.collection != blank and shop.products_count != 0
+  # Определяем, находимся ли мы на странице коллекции
+  if template.name == 'collection' and collection
+    # Используем текущую коллекцию со страницы (поддерживает сортировку)
+    assign section_products = collection.products
+    assign max_items = section_products.size | at_most: section.settings.max_products
+  elsif section.settings.collection != blank and shop.products_count != 0
+    # Используем выбранную коллекцию из настроек секции
     assign section_products = section.settings.collection.products
     assign max_items = section_products.size | at_most: section.settings.max_products
   endif
@@ -47,6 +53,41 @@
     {%- content_for 'block', type: '_product-list-content', id: 'static-header' -%}
   </div>
 
+  {%- comment -%} Добавляем сортировку для грида на странице коллекции {%- endcomment -%}
+  {% if section.settings.show_sorting and section.settings.layout_type == 'grid' and template.name == 'collection' %}
+    <div class="facets-container">
+      <facet-filters-form class="facets">
+        <form id="FacetFiltersForm" class="facets__form">
+          <div class="facet-filters sorting">
+            <div class="facet-filters__field">
+              <label class="facet-filters__label" for="SortBy"> Sort By: </label>
+              <div class="select">
+                <select
+                  name="sort_by"
+                  class="facet-filters__sort select__select"
+                  id="SortBy"
+                  aria-describedby="a11y-refresh-page-message"
+                >
+                  {%- assign sort_by = collection.sort_by | default: collection.default_sort_by -%}
+                  {%- for option in collection.sort_options -%}
+                    <option
+                      value="{{ option.value | escape }}"
+                      {% if option.value == sort_by %}
+                        selected="selected"
+                      {% endif %}
+                    >
+                      {{ option.name | escape }}
+                    </option>
+                  {%- endfor -%}
+                </select>
+              </div>
+            </div>
+          </div>
+        </form>
+      </facet-filters-form>
+    </div>
+  {% endif %}
+
   {% capture list_items %}
     {% for i in (1..max_items) %}
       {% if section_products.size > 0 %}
@@ -56,7 +97,6 @@
         {% assign product = null %}
       {% endif %}
       <div class="resource-list__item">
-        {%- comment -%} ИЗМЕНЕНО: Теперь используем resource-card везде {%- endcomment -%}
         {% render 'resource-card',
           resource: product,
           resource_type: 'product',
@@ -141,6 +181,50 @@
   </div>
 </div>
 
+<script>
+  // AJAX обновление секции при сортировке
+  const sortSelect = document.querySelector('#SortBy');
+  if (sortSelect) {
+    sortSelect.addEventListener('change', async function (e) {
+      const form = e.target.closest('form');
+      const url = new URL(window.location.href);
+      url.searchParams.set('sort_by', e.target.value);
+
+      // Показываем индикатор загрузки
+      const productList = document.querySelector('.resource-list');
+      if (productList) {
+        productList.style.opacity = '0.5';
+        productList.style.pointerEvents = 'none';
+      }
+
+      try {
+        // Загружаем новую страницу
+        const response = await fetch(url);
+        const html = await response.text();
+
+        // Парсим HTML
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+
+        // Обновляем только список продуктов
+        const newProductList = doc.querySelector('.resource-list');
+        if (newProductList && productList) {
+          productList.innerHTML = newProductList.innerHTML;
+          productList.style.opacity = '1';
+          productList.style.pointerEvents = 'auto';
+        }
+
+        // Обновляем URL без перезагрузки страницы
+        window.history.pushState({ path: url.href }, '', url.href);
+      } catch (error) {
+        console.error('Ошибка загрузки:', error);
+        // При ошибке делаем обычную перезагрузку
+        window.location.href = url.toString();
+      }
+    });
+  }
+</script>
+
 {% schema %}
 {
   "name": "Custom carusel",
@@ -164,6 +248,13 @@
       "type": "collection",
       "id": "collection",
       "label": "t:settings.collection"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sorting",
+      "label": "Показать сортировку",
+      "default": true,
+      "info": "Работает только на странице коллекции с grid layout"
     },
     {
       "type": "select",
@@ -409,6 +500,7 @@
       "category": "t:categories.products",
       "settings": {
         "collection": "",
+        "show_sorting": true,
         "max_products": 8,
         "layout_type": "grid",
         "carousel_on_mobile": false,
@@ -430,6 +522,7 @@
       "category": "t:categories.products",
       "settings": {
         "collection": "",
+        "show_sorting": false,
         "max_products": 6,
         "layout_type": "carousel",
         "carousel_on_mobile": false,
@@ -451,6 +544,7 @@
       "category": "t:categories.products",
       "settings": {
         "collection": "",
+        "show_sorting": false,
         "layout_type": "editorial",
         "carousel_on_mobile": false,
         "max_products": 4,
