@@ -4740,3 +4740,37 @@ text-component {
     right: 5px !important;
   }
 }
+
+.resource-card {
+  border: 1px solid #e5e5e5 !important;
+}
+
+.resource-card:hover {
+  border: 2px solid #27aae2 !important;
+  box-shadow:
+    inset 0 0 1px #27aae2,
+    0 0 7px 5px #ade1ee !important;
+  border-color: #27aae2;
+  transition: all 0.2s ease-in-out;
+  transform: translateY(-10px);
+}
+
+.facet-filters__field {
+  display: flex;
+  justify-content: end;
+}
+.facet-filters__label {
+  padding-right: 8px;
+  padding-top: 9px;
+
+  font-family: "Roboto";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  color: #525456 !important;
+}
+
+.facet-filters__sort {
+  border-radius: 0px;
+  padding: 8px 22px 8px 15px;
+}
